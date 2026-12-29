@@ -109,18 +109,20 @@ npm install --save node-go-require
 
 Apart of installing the NPM modules, you will need to setup the following:
 
-* Install Google Go - [installation guide](https://golang.org/doc/install) (make sure that GOPATH env variable is defined)
-* Install gopherjs - [gopherjs](https://github.com/gopherjs/gopherjs) by running
+* Install a Go version supported by GopherJS - [installation guide](https://go.dev/doc/install). GopherJS requires a matching Go standard library; the current release targets Go 1.21.13. See [GopherJS compatibility](https://github.com/gopherjs/gopherjs/blob/master/doc/compatibility.md#go-version-compatibility) for details.
+* Install GopherJS - [gopherjs](https://github.com/gopherjs/gopherjs) by running
 
 ```sh
-go get -u github.com/gopherjs/gopherjs
+go install github.com/gopherjs/gopherjs@v1.21.1+go1.21.13
 ```
+
+Make sure `$(go env GOPATH)/bin` is in your `PATH`. If your installed Go version is newer than 1.21, set `GOPHERJS_GOROOT` to a Go 1.21.13 installation as described in the GopherJS compatibility guide.
 
 <a name="limitations"></a>
 ## Limitations
-The Google Go to javascript conversion is done by gopherjs and there are some limitations of running the gopherjs generated code under node runtime.
+This is a Node.js-only library and does not support browsers. The Google Go to JavaScript conversion is done by GopherJS, which currently supports Go 1.21.13 and GOPATH-based builds; Go modules are not supported.
 
-To see exact limitations please see gopherjs project at: [gopherjs](https://github.com/gopherjs/gopherjs)
+See the exact limitations in the [GopherJS project](https://github.com/gopherjs/gopherjs).
 
 ## API Documentation
 See full docs at: [API Docs](docs/api.md)

@@ -79,6 +79,28 @@ describe('Go Loader', function () {
                 assert.isDefined(error);
             }
         });
+
+        it('includes process launch errors and restores the working directory', function () {
+            const goFile = path.resolve(__dirname, '../helpers/main/main.go');
+            const originalRunGopherJS = goLoader.runGopherJS;
+            const cwd = process.cwd();
+
+            goLoader.runGopherJS = function () {
+                return {
+                    status: null,
+                    error: new Error('spawn gopherjs ENOENT'),
+                    stdout: null,
+                    stderr: null
+                };
+            };
+
+            try {
+                assert.throws(() => goLoader.runGoScript2JS(goFile), /spawn gopherjs ENOENT/);
+                assert.equal(process.cwd(), cwd);
+            } finally {
+                goLoader.runGopherJS = originalRunGopherJS;
+            }
+        });
     });
 
     describe('createGopherJSCommandArgs', function () {

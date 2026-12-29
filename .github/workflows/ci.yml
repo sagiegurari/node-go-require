@@ -2,7 +2,6 @@ name: CI
 on: [push, pull_request]
 env:
   CLICOLOR_FORCE: 1
-  ACTIONS_ALLOW_UNSECURE_COMMANDS: true
 jobs:
   ci:
     name: CI
@@ -10,36 +9,34 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: ['12.x', '14.x']
+        node-version: ['20.x', '22.x']
     steps:
-    - name: Set GOPATH
-      run: |
-          echo "##[set-env name=GOPATH;]$(dirname $GITHUB_WORKSPACE)"
-          echo "##[add-path]$(dirname $GITHUB_WORKSPACE)/bin"
-          echo "##[add-path]$(dirname $GITHUB_WORKSPACE)/bin/windows_386"
-      shell: bash
     - name: Install Go
-      uses: actions/setup-go@v2
+      uses: actions/setup-go@v5
       with:
-        go-version: 1.17.x
-    - name: Set GO Version
-      run: |
-          echo "##[set-env name=GOPHERJS_GOROOT;]$(go env GOROOT)"
-      shell: bash
+        go-version: 1.21.13
     - name: Install gopherjs
-      run: go get -u github.com/gopherjs/gopherjs
+      run: |
+        go install github.com/gopherjs/gopherjs@v1.21.1+go1.21.13
+        gopath="$(go env GOPATH)"
+        gopherjs_source="$gopath/pkg/mod/github.com/gopherjs/gopherjs@v1.21.1+go1.21.13"
+        mkdir -p "$gopath/src/github.com/gopherjs"
+        ln -s "$gopherjs_source" "$gopath/src/github.com/gopherjs/gopherjs"
+        echo "GOPATH=$gopath" >> "$GITHUB_ENV"
+        echo "GO111MODULE=off" >> "$GITHUB_ENV"
+        echo "$gopath/bin" >> "$GITHUB_PATH"
     - name: Checkout
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
     - name: Install node.js
-      uses: actions/setup-node@v1
+      uses: actions/setup-node@v4
       with:
         node-version: ${{ matrix.node-version }}
     - name: Install Dependencies
-      run: npm install
+      run: npm install --no-package-lock
     - name: Run CI
       run: npm test
     - name: Coveralls
-      uses: coverallsapp/github-action@master
+      uses: coverallsapp/github-action@v2
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
         path-to-lcov: './coverage/lcov.info'
