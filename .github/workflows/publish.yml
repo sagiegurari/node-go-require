@@ -3,6 +3,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      version:
+        description: Release version to publish (for example 3.0.0 or v3.0.0)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -28,12 +33,21 @@ jobs:
         package-manager-cache: false
     - name: Verify release tag
       env:
+        EVENT_NAME: ${{ github.event_name }}
         RELEASE_REF: ${{ github.ref }}
+        INPUT_VERSION: ${{ inputs.version }}
         IS_PRERELEASE: ${{ github.event.release.prerelease }}
       run: |
-        test "$IS_PRERELEASE" != "true"
+        if [ "$EVENT_NAME" = "release" ]; then
+          test "$IS_PRERELEASE" != "true"
+        fi
         node -e "if (!/^\d+\.\d+\.\d+$/.test(require('./package.json').version)) process.exit(1)"
-        test "$RELEASE_REF" = "refs/tags/v$(node -p "require('./package.json').version")"
+        version="$(node -p "require('./package.json').version")"
+        if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+          test "$INPUT_VERSION" = "$version" || test "$INPUT_VERSION" = "v$version"
+        else
+          test "$RELEASE_REF" = "refs/tags/$version" || test "$RELEASE_REF" = "refs/tags/v$version"
+        fi
     - uses: actions/setup-go@v7
       with:
         go-version: 1.21.13
