@@ -22,6 +22,9 @@ module.exports = {
 
         /*jslint stupid: true */
         if ((!gopherjs) || (!fs.existsSync(gopherjs))) {
+            if (process.env.NODE_GO_REQUIRE_REAL_GOPHERJS === 'true') {
+                throw new Error('GopherJS executable not found: ' + gopherjs);
+            }
             console.log('Running tests without GO/gopherjs installed.');
 
             childProcess.spawnSync = function (cmd, args) {

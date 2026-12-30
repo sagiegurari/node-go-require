@@ -1,0 +1,59 @@
+name: Publish
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      NODE_GO_REQUIRE_REAL_GOPHERJS: 'true'
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22.x
+        registry-url: https://registry.npmjs.org
+        package-manager-cache: false
+    - name: Verify release tag
+      env:
+        RELEASE_REF: ${{ github.ref }}
+        IS_PRERELEASE: ${{ github.event.release.prerelease }}
+      run: |
+        test "$IS_PRERELEASE" != "true"
+        node -e "if (!/^\d+\.\d+\.\d+$/.test(require('./package.json').version)) process.exit(1)"
+        test "$RELEASE_REF" = "refs/tags/v$(node -p "require('./package.json').version")"
+    - uses: actions/setup-go@v7
+      with:
+        go-version: 1.21.13
+        cache: false
+    - name: Install GopherJS
+      run: |
+        go install github.com/gopherjs/gopherjs@v1.21.1+go1.21.13
+        gopath="$(go env GOPATH)"
+        gopherjs_source="$(go env GOMODCACHE)/github.com/gopherjs/gopherjs@v1.21.1"
+        test -d "$gopherjs_source"
+        mkdir -p "$gopath/src/github.com/gopherjs"
+        ln -s "$gopherjs_source" "$gopath/src/github.com/gopherjs/gopherjs"
+        echo "GOPATH=$gopath" >> "$GITHUB_ENV"
+        echo "GO111MODULE=off" >> "$GITHUB_ENV"
+        echo "$gopath/bin" >> "$GITHUB_PATH"
+        "$gopath/bin/gopherjs" version
+    - name: Install npm with trusted publishing support
+      run: npm install --global npm@11.19.1
+    - run: npm ci
+    - run: npm test
+    - name: Ensure tests did not modify the release
+      run: test -z "$(git status --porcelain --untracked-files=all)"
+    - run: npm publish --provenance --access public

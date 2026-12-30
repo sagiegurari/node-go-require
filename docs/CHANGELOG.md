@@ -1,5 +1,6 @@
 | Date        | Version | Description |
 | ----------- | ------- | ----------- |
+| 2026-12-30  | v3.0.0  | Require Node.js ^20.19.0, ^22.13.0 or >=24; update development tools and Go/GopherJS setup; improve compiler errors |
 | 2020-05-13  | v2.0.0  | Migrate to github actions and upgrade minimal node version |
 | 2019-02-08  | v1.1.5  | Maintenance |
 | 2018-01-22  | v1.1.0  | Removed shelljs dependency and raised minimum node.js version to 0.12 |

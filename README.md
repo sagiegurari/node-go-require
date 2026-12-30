@@ -1,6 +1,6 @@
 # node-go-require
 
-[![NPM Version](http://img.shields.io/npm/v/node-go-require.svg?style=flat)](https://www.npmjs.org/package/node-go-require) [![CI](https://github.com/sagiegurari/node-go-require/workflows/CI/badge.svg?branch=master)](https://github.com/sagiegurari/node-go-require/actions) [![Coverage Status](https://coveralls.io/repos/sagiegurari/node-go-require/badge.svg)](https://coveralls.io/r/sagiegurari/node-go-require) [![Known Vulnerabilities](https://snyk.io/test/github/sagiegurari/node-go-require/badge.svg)](https://snyk.io/test/github/sagiegurari/node-go-require) [![Inline docs](http://inch-ci.org/github/sagiegurari/node-go-require.svg?branch=master)](http://inch-ci.org/github/sagiegurari/node-go-require) [![License](https://img.shields.io/npm/l/node-go-require.svg?style=flat)](https://github.com/sagiegurari/node-go-require/blob/master/LICENSE) [![Total Downloads](https://img.shields.io/npm/dt/node-go-require.svg?style=flat)](https://www.npmjs.org/package/node-go-require)
+[![NPM Version](https://img.shields.io/npm/v/node-go-require.svg?style=flat)](https://www.npmjs.org/package/node-go-require) [![CI](https://github.com/sagiegurari/node-go-require/workflows/CI/badge.svg?branch=master)](https://github.com/sagiegurari/node-go-require/actions) [![Coverage Status](https://coveralls.io/repos/sagiegurari/node-go-require/badge.svg)](https://coveralls.io/r/sagiegurari/node-go-require) [![Known Vulnerabilities](https://snyk.io/test/github/sagiegurari/node-go-require/badge.svg)](https://snyk.io/test/github/sagiegurari/node-go-require) [![License](https://img.shields.io/npm/l/node-go-require.svg?style=flat)](https://github.com/sagiegurari/node-go-require/blob/master/LICENSE) [![Total Downloads](https://img.shields.io/npm/dt/node-go-require.svg?style=flat)](https://www.npmjs.org/package/node-go-require)
 
 > Load google go script as any javascript modules under nodeJS runtime.
 
@@ -101,6 +101,8 @@ NODE_GO_REQUIRE_MINIFY=TRUE
 
 <a name="installation"></a>
 ## Installation
+Supported Node.js versions are ^20.19.0, ^22.13.0, and >=24.
+
 In order to use this library, just run the following npm install command:
 
 ```sh
@@ -109,18 +111,27 @@ npm install --save node-go-require
 
 Apart of installing the NPM modules, you will need to setup the following:
 
-* Install a Go version supported by GopherJS - [installation guide](https://go.dev/doc/install). GopherJS requires a matching Go standard library; the current release targets Go 1.21.13. See [GopherJS compatibility](https://github.com/gopherjs/gopherjs/blob/master/doc/compatibility.md#go-version-compatibility) for details.
+* Install Go - [installation guide](https://go.dev/doc/install). GopherJS requires a matching Go standard library; CI uses Go 1.21.13. See [GopherJS compatibility](https://github.com/gopherjs/gopherjs/blob/master/doc/compatibility.md#go-version-compatibility) for details.
 * Install GopherJS - [gopherjs](https://github.com/gopherjs/gopherjs) by running
 
 ```sh
 go install github.com/gopherjs/gopherjs@v1.21.1+go1.21.13
 ```
 
-Make sure `$(go env GOPATH)/bin` is in your `PATH`. If your installed Go version is newer than 1.21, set `GOPHERJS_GOROOT` to a Go 1.21.13 installation as described in the GopherJS compatibility guide.
+Make sure `$(go env GOPATH)/bin` is in your `PATH`. If `GOPATH` is set, the loader looks specifically in `$GOPATH/bin`. If your installed Go version is newer than 1.21, set `GOPHERJS_GOROOT` to a Go 1.21 installation as described in the GopherJS installation guide. On affected macOS systems, GopherJS recommends building the executable with Go 1.24 or newer while retaining Go 1.21 as `GOPHERJS_GOROOT`.
+
+The tested GOPATH configuration makes the GopherJS `js` package available to Go and disables module mode:
+
+```sh
+export GOPATH="$(go env GOPATH)"
+mkdir -p "$GOPATH/src/github.com/gopherjs"
+ln -s "$(go env GOMODCACHE)/github.com/gopherjs/gopherjs@v1.21.1" "$GOPATH/src/github.com/gopherjs/gopherjs"
+export GO111MODULE=off
+```
 
 <a name="limitations"></a>
 ## Limitations
-This is a Node.js-only library and does not support browsers. The Google Go to JavaScript conversion is done by GopherJS, which currently supports Go 1.21.13 and GOPATH-based builds; Go modules are not supported.
+This is a Node.js-only library and does not support browsers. GopherJS supports Go modules, but the loader runs it from its own temporary directory, so module discovery is relative to that directory rather than the Go source file. CI exercises GOPATH mode only; module-mode projects may require additional setup.
 
 See the exact limitations in the [GopherJS project](https://github.com/gopherjs/gopherjs).
 
@@ -135,6 +146,7 @@ See [contributing guide](.github/CONTRIBUTING.md)
 
 | Date        | Version | Description |
 | ----------- | ------- | ----------- |
+| 2026-12-30  | v3.0.0  | Require Node.js ^20.19.0, ^22.13.0 or >=24; update development tools and Go/GopherJS setup; improve compiler errors |
 | 2020-05-13  | v2.0.0  | Migrate to github actions and upgrade minimal node version |
 | 2019-02-08  | v1.1.5  | Maintenance |
 | 2018-01-22  | v1.1.0  | Removed shelljs dependency and raised minimum node.js version to 0.12 |
