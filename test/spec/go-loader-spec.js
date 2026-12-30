@@ -72,11 +72,28 @@ describe('Go Loader', function () {
             this.timeout(90000);
 
             const goFile = path.resolve(__dirname, '../helpers/main/error.go');
+            assert.throws(() => goLoader.runGoScript2JS(goFile), /Failed to convert Go file to JS/);
+        });
+
+        it('includes process launch errors and restores the working directory', function () {
+            const goFile = path.resolve(__dirname, '../helpers/main/main.go');
+            const originalRunGopherJS = goLoader.runGopherJS;
+            const cwd = process.cwd();
+
+            goLoader.runGopherJS = function () {
+                return {
+                    status: null,
+                    error: new Error('spawn gopherjs ENOENT'),
+                    stdout: null,
+                    stderr: null
+                };
+            };
+
             try {
-                const js = goLoader.runGoScript2JS(goFile);
-                assert.notOk(js);
-            } catch (error) {
-                assert.isDefined(error);
+                assert.throws(() => goLoader.runGoScript2JS(goFile), /spawn gopherjs ENOENT/);
+                assert.equal(process.cwd(), cwd);
+            } finally {
+                goLoader.runGopherJS = originalRunGopherJS;
             }
         });
     });
@@ -108,6 +125,40 @@ describe('Go Loader', function () {
                 '-m',
                 './test.go'
             ]);
+        });
+    });
+
+    describe('loadGoScript', function () {
+        it('copies inherited globals and supplies module-specific values', function () {
+            const originalRunGoScript2JS = goLoader.runGoScript2JS;
+            const prototype = Object.getPrototypeOf(global);
+            const goFile = path.resolve(__dirname, '../helpers/main/main.go');
+            const goModule = {
+                exports: {},
+                require
+            };
+
+            Object.defineProperty(prototype, 'nodeGoRequireTestInherited', {
+                value: 'inherited',
+                configurable: true,
+                enumerable: true
+            });
+            goLoader.runGoScript2JS = function () {
+                return 'module.exports = [nodeGoRequireTestInherited, global === global.global, __filename, __dirname];';
+            };
+
+            try {
+                goLoader.loadGoScript(goFile, goModule);
+                assert.deepEqual(Array.from(goModule.exports), [
+                    'inherited',
+                    true,
+                    goFile + '.js',
+                    path.dirname(goFile)
+                ]);
+            } finally {
+                goLoader.runGoScript2JS = originalRunGoScript2JS;
+                delete prototype.nodeGoRequireTestInherited;
+            }
         });
     });
 });
