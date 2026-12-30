@@ -1,11 +1,15 @@
 name: CodeQL
 on:
   push:
+    branches: [master]
   pull_request:
   workflow_dispatch:
   schedule:
     - cron: '0 23 * * 5'
 
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
   security-events: write
