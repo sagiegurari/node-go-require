@@ -1,6 +1,6 @@
 {
   "name": "node-go-require",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Load Google GO files as any javascript modules under nodeJS runtime.",
   "author": {
     "name": "Sagie Gur-Ari",
@@ -49,8 +49,8 @@
     "mocha": "^12.0.3",
     "nyc": "^18.0.0",
     "rimraf": "^6.1.7",
-    "stylelint": "^17.16.0",
-    "stylelint-config-standard": "^40.0.0"
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard": "^41.1.0"
   },
   "overrides": {
     "glob": "15.0.20",
@@ -66,7 +66,7 @@
     }
   },
   "engines": {
-    "node": "^20.19.0 || ^22.13.0 || >=24"
+    "node": ">=22"
   },
   "files": [
     "index.js",
