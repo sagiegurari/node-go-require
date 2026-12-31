@@ -101,7 +101,7 @@ NODE_GO_REQUIRE_MINIFY=TRUE
 
 <a name="installation"></a>
 ## Installation
-Supported Node.js versions are ^20.19.0, ^22.13.0, and >=24.
+Supported Node.js versions are >=22.
 
 In order to use this library, just run the following npm install command:
 
